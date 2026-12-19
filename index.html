@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Follow a customer refund through human review, a lost gateway response, and recovery without a duplicate refund.">
+  <title>Relay — one request, one refund</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+  <script src="vt.js" defer></script>
+</head>
+<body>
+  <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4M12 11v10M7 5l10 4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M20 8a8 8 0 0 0-14-2L3 9m0-6v6h6M4 16a8 8 0 0 0 14 2l3-3m0 6v-6h-6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14v6Z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m10 4-8 14a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3L14 4a2 2 0 0 0-4 0Z"/><path d="M12 9v4m0 4h.01"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="2"/><rect x="15" y="15" width="6" height="6" rx="2"/><path d="M6 9v7a2 2 0 0 0 2 2h7M15 6h5m-2-2 2 2-2 2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></symbol>
+    <symbol id="i-ai" viewBox="0 0 24 24"><path d="m12 3 2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6L12 3ZM20 2v4m-2-2h4"/></symbol>
+  </svg>
+
+  <div class="wrap">
+    <header class="masthead">
+      <a class="wordmark" href="/" aria-label="Relay home"><span class="brand-mark"><svg class="icon"><use href="#i-route"/></svg></span>relay<span class="wordmark-sub">/ returns</span></a>
+      <span class="byline">A working prototype by Yar Rychenkov</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div><p class="eyebrow">Reliable AI workflows · interactive demo</p><h1>AI proposes. <em>You approve.</em></h1><p class="intro">AI turns a customer email into a refund plan. Code checks it and carries out your decision.</p></div>
+        <div class="hero-aside"><span class="demo-label"><span class="live-dot"></span>Safe to try</span><p>Synthetic orders.<br>No money moves. No email is sent.</p><span class="walkthrough"><svg class="icon"><use href="#i-clock"/></svg>About a minute</span></div>
+      </section>
+
+      <section aria-label="Choose an example">
+        <div class="section-top"><p class="eyebrow">01 / Choose a problem</p><button class="text-button" id="reset-case" disabled><svg class="icon"><use href="#i-reset"/></svg>Restart this example</button></div>
+        <div class="examples" id="examples">
+          <button class="example active" data-case="timeout" aria-pressed="true"><span class="example-icon"><svg class="icon"><use href="#i-retry"/></svg></span><span class="example-copy"><strong>Lost confirmation</strong><span>Resume safely after a timeout</span></span><span class="case-state" id="status-timeout">Not started</span></button>
+          <button class="example" data-case="correction" aria-pressed="false"><span class="example-icon"><svg class="icon"><use href="#i-edit"/></svg></span><span class="example-copy"><strong>Wrong AI draft</strong><span>Correct one field, recheck what changed</span></span><span class="case-state" id="status-correction">Not started</span></button>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Guided return workflow">
+        <div class="panel input-panel">
+          <div class="panel-heading"><p class="eyebrow">02 / Customer request</p><span class="source-label"><svg class="icon"><use href="#i-mail"/></svg>Inbox</span></div>
+          <h2 id="request-title">Return one desk lamp</h2>
+          <div class="sender"><span class="avatar">AM</span><span><strong>Alex Morgan</strong><small id="message-meta">Sample customer email</small></span><span class="source-label">12 Dec</span></div>
+          <blockquote id="email-text">Hi, I ordered two desk lamps. I'd like to return <strong>one lamp</strong> from order ORD-1042. The other one is fine. Can you arrange a refund?</blockquote>
+          <div class="source-facts"><span><svg class="icon"><use href="#i-box"/></svg><span><strong>2 × Desk lamp</strong><small>Ordered · £48.00 each</small></span></span><span><svg class="icon"><use href="#i-shield"/></svg><span><strong>30-day returns</strong><small>Delivered 6 days ago · eligible</small></span></span></div>
+          <div class="guide" id="guide"><div><span class="guide-kicker" id="guide-kicker">Your next step</span><h3 id="guide-title">Let AI read the request</h3></div><button class="primary" id="next-action" disabled><span>Loading saved state</span><svg class="icon"><use href="#i-arrow"/></svg></button><p id="guide-copy">See the proposed action and extracted fields, then review the checks.</p></div>
+          <div class="error" id="error" role="alert" hidden></div>
+        </div>
+
+        <div class="panel progress-panel">
+          <div class="panel-heading"><p class="eyebrow">03 / AI proposal & checks</p><span class="status" id="run-status">Ready</span></div>
+          <div class="responsibilities" aria-label="How AI fits the workflow"><span class="ai-role"><svg class="icon"><use href="#i-ai"/></svg><strong>AI proposes</strong></span><svg class="icon role-arrow" aria-hidden="true"><use href="#i-arrow"/></svg><span><svg class="icon"><use href="#i-shield"/></svg>Code checks</span><svg class="icon role-arrow" aria-hidden="true"><use href="#i-arrow"/></svg><span><svg class="icon"><use href="#i-person"/></svg>You approve</span></div>
+          <div class="ai-card" id="ai-card" aria-label="Sample AI output"><div class="ai-card-heading"><span><svg class="icon"><use href="#i-ai"/></svg><strong>AI proposal</strong></span><span class="ai-sample-label">Sample output · no live model</span></div><div id="ai-output"><p class="ai-placeholder">Run the sample AI step to see the order, return quantity and proposed action.</p></div></div>
+          <div class="decision"><div><span class="small-label" id="amount-label">Refund to review</span><div class="amount" id="amount">—<small>Waiting for the check</small></div></div><span class="decision-icon" id="decision-icon"><svg class="icon"><use href="#i-card"/></svg></span></div>
+          <div id="decision-note" class="decision-note">The customer asked to return one of the two lamps.</div>
+          <ol class="steps" id="steps"></ol>
+          <div class="outcome" id="outcome"><span class="small-label">Customer outcome</span><h3>Waiting for review</h3><p>No refund recorded. No receipt queued.</p></div>
+          <p class="save-note" id="save-note"><svg class="icon"><use href="#i-save"/></svg><span>Changes are saved on this server.</span></p>
+        </div>
+      </section>
+
+      <section class="evidence" aria-labelledby="evidence-title">
+        <div class="section-top"><div><p class="eyebrow">04 / What actually changed</p><h2 id="evidence-title">The records behind this request</h2></div><span class="source-label" id="record-scope">Current example</span></div>
+        <div class="metrics"><div><span class="metric-icon"><svg class="icon"><use href="#i-card"/></svg></span><span><strong id="refund-count">0</strong><small>Refunds recorded</small></span></div><div><span class="metric-icon"><svg class="icon"><use href="#i-mail"/></svg></span><span><strong id="message-count">0</strong><small>Receipts in demo outbox</small></span></div><div><span class="metric-icon"><svg class="icon"><use href="#i-retry"/></svg></span><span><strong id="delivery-count">1</strong><small>Deliveries of this request</small></span></div></div>
+        <div class="record-grid"><article class="record-card"><div class="record-heading"><svg class="icon"><use href="#i-card"/></svg><h3>Payment gateway</h3><span class="tiny-label">Simulator</span></div><div id="ledger-content"><p class="empty-record">No refund yet. Approval is required first.</p></div></article><article class="record-card"><div class="record-heading"><svg class="icon"><use href="#i-mail"/></svg><h3>Customer receipt</h3><span class="tiny-label">Demo outbox</span></div><div id="outbox-content"><p class="empty-record">Nothing queued. A receipt follows a confirmed refund.</p></div></article></div>
+        <div class="replay" id="replay" hidden><div><strong>What if the same email arrives again?</strong><p>Replay this delivery and watch the three counts above.</p></div><button class="secondary" id="duplicate"><svg class="icon"><use href="#i-retry"/></svg>Deliver the same email again</button></div>
+      </section>
+
+      <section class="details-section">
+        <details id="history-details"><summary><span><svg class="icon"><use href="#i-clock"/></svg>Request history <span id="event-count" class="count-label">0 events</span></span><svg class="icon disclosure"><use href="#i-chevron"/></svg></summary><div class="detail-content"><p class="detail-intro">The original email, reviewer decision and saved progress stay attached to this request.</p><ol class="history" id="history"></ol></div></details>
+        <details><summary><span><svg class="icon"><use href="#i-route"/></svg>How it works <span class="count-label">For the engineering conversation</span></span><svg class="icon disclosure"><use href="#i-chevron"/></svg></summary><div class="detail-content engineering"><div><h3>Real state, simulated services</h3><p>The backend stores workflow state, a mock gateway ledger and an outbox in a SQLite-compatible database. The gateway commits before the injected response failure. Recovery looks up the same payment key and reuses the existing refund.</p><p>AI extraction uses a fixed sample output. There is no live model or real payments integration. The mismatch in the second example is deliberately seeded. Review, recalculation, persistence and duplicate protection execute in code.</p></div><div><h3>What survives a restart</h3><dl id="engineering-facts"></dl><p>Commands are coordinated per visitor. Unique payment and notification keys prevent duplicate records. A live payment provider would also need an idempotency and reconciliation contract. This demo makes no universal exactly-once guarantee.</p></div><div class="code-links"><a href="README.md" target="_blank" rel="noopener">Walkthrough & setup</a><a href="service.mjs" target="_blank" rel="noopener">Workflow code</a><a href="server.mjs" target="_blank" rel="noopener">Storage & API</a><a href="server.test.mjs" target="_blank" rel="noopener">Recovery tests</a></div></div></details>
+      </section>
+      <div class="screen-reader" role="status" aria-live="polite" id="announcement"></div>
+    </main>
+    <footer><span>Relay · synthetic customer return · built by Yar Rychenkov</span><button class="text-button" id="reset-all" disabled><svg class="icon"><use href="#i-reset"/></svg>Reset both examples</button></footer>
+  </div>
+</body>
+</html>

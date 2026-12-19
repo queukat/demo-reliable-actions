@@ -1,0 +1,19 @@
+# Relay — Reliable AI Workflows & Idempotent Recovery Demo
+
+- Author: Yar Rychenkov (Principal / Senior Data & AI Platform Engineer)
+- LinkedIn: https://www.linkedin.com/in/yar-r-27865725b
+- GitHub: https://github.com/queukat
+- Live demo: https://yar-relay.pages.dev/
+
+## What this demonstrates
+- Reliable AI-assisted refund workflow backed by Cloudflare Pages Functions + Cloudflare D1 (SQLite).
+- Strict separation of concerns: AI proposes extracted fields, deterministic code validates policy/totals, human approves, and execution uses idempotency keys, leases, fencing checks, and a transactional outbox.
+- Live fault injection and recovery: simulates lost payment gateway responses and duplicate email deliveries without issuing duplicate refunds or receipts.
+
+## Key files
+- Workflow core: /service.mjs
+- Cloudflare Pages Worker API: /pages-worker.mjs
+- D1 storage & leases: /d1-store.mjs
+- Schema: /schema.sql
+- Recovery tests: /server.test.mjs
+- Walkthrough: /README.md

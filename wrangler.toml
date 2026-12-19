@@ -1,0 +1,14 @@
+name = "yar-relay"
+pages_build_output_dir = "./dist"
+# Matches the installed/tested Wrangler 4.110.0 runtime.
+compatibility_date = "2026-07-15"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yar-relay-demo"
+database_id = "91d63e95-86aa-49ce-8e13-5e76a74118cd"
+
+[[d1_databases]]
+binding = "VISITS_DB"
+database_name = "yar-portfolio-visits"
+database_id = "43027554-bf6d-4fcd-9f3b-4ae78db6d00a"
